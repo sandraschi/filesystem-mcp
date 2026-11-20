@@ -24,6 +24,20 @@ import structlog
 logger = structlog.get_logger(__name__)
 
 
+def _normalize_to_lf(text: str) -> str:
+    """Normalize all line endings to LF (\\n).
+
+    Fleet standard is LF-only (``* text=auto eol=lf``). On Windows, opening a
+    file in text mode with the default ``newline=None`` translates every
+    ``\\n`` to ``os.linesep`` (CRLF) on write, so every agent using fileops
+    silently broke the LF rule. Normalizing here fixes it at the source for
+    all callers; callers must additionally open with ``newline="\\n"`` so the
+    interpreter does not re-translate on the way out.
+    """
+    # Order matters: CRLF first, then lone CR (old-Mac) -> LF.
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
 class FileOperationError(Exception):
     """Raised when file operations fail due to concurrency or I/O issues."""
 
@@ -62,11 +76,16 @@ class ConcurrencySafeFileManager:
 
     # ── Internal atomic write (no lock - callers hold the lock already) ───────
 
-    async def _write_atomic_unlocked(self, file_path: str, content: str, create_parents: bool) -> None:
+    async def _write_atomic_unlocked(
+        self, file_path: str, content: str, create_parents: bool, encoding: str = "utf-8"
+    ) -> None:
         """
         Write content to file_path atomically via a temp file + os.replace().
         Caller must already hold the file lock for file_path.
         Never blocks the event loop.
+
+        LF guarantee: content is normalized to LF and the temp file is opened
+        with ``newline="\\n"`` so Windows never translates ``\\n`` to CRLF.
         """
         path = Path(file_path)
         if create_parents:
@@ -74,8 +93,9 @@ class ConcurrencySafeFileManager:
 
         tmp_path = str(path.parent / f".tmp.{uuid.uuid4().hex}")
         try:
-            async with aiofiles.open(tmp_path, "w", encoding="utf-8") as f:
-                await f.write(content)
+            normalized = _normalize_to_lf(content)
+            async with aiofiles.open(tmp_path, "w", encoding=encoding, newline="\n") as f:
+                await f.write(normalized)
             # os.replace is atomic on Windows (same drive) and POSIX
             await asyncio.to_thread(os.replace, tmp_path, file_path)
         except Exception as exc:
@@ -88,36 +108,42 @@ class ConcurrencySafeFileManager:
 
     # ── Public API ────────────────────────────────────────────────────────────
 
-    async def write_file_atomic(self, file_path: str, content: str, create_parents: bool = False) -> dict:
+    async def write_file_atomic(
+        self, file_path: str, content: str, create_parents: bool = False, encoding: str = "utf-8"
+    ) -> dict:
         lock = await self._get_file_lock(file_path)
         async with lock:
-            await self._write_atomic_unlocked(file_path, content, create_parents)
+            await self._write_atomic_unlocked(file_path, content, create_parents, encoding)
         return {
             "success": True,
             "path": file_path,
-            "bytes_written": len(content.encode("utf-8")),
+            "bytes_written": len(_normalize_to_lf(content).encode(encoding, errors="replace")),
             "atomic": True,
             "concurrency_safe": True,
+            "line_endings": "LF",
         }
 
-    async def modify_file_safe(self, file_path: str, modifications: list[dict]) -> dict:
+    async def modify_file_safe(
+        self, file_path: str, modifications: list[dict], encoding: str = "utf-8"
+    ) -> dict:
         """
         Read → apply modifications → write back atomically.
         Does NOT call write_file_atomic to avoid re-acquiring the lock (deadlock).
+        LF guarantee: written content is LF-normalized with ``newline="\\n"``.
         """
         lock = await self._get_file_lock(file_path)
         async with lock:
             try:
-                async with aiofiles.open(file_path, encoding="utf-8") as f:
+                async with aiofiles.open(file_path, encoding=encoding, newline="") as f:
                     content = await f.read()
             except FileNotFoundError as err:
                 raise FileOperationError(f"File not found: {file_path}") from err
 
-            modified = content
+            modified = _normalize_to_lf(content)
             changes = 0
             for mod in modifications:
-                search = mod.get("search", "")
-                replace = mod.get("replace", "")
+                search = _normalize_to_lf(mod.get("search", ""))
+                replace = _normalize_to_lf(mod.get("replace", ""))
                 if not search:
                     continue
                 opts = mod.get("options", {})
@@ -134,7 +160,7 @@ class ConcurrencySafeFileManager:
 
             if changes > 0:
                 # Write directly - lock already held, don't call write_file_atomic
-                await self._write_atomic_unlocked(file_path, modified, create_parents=False)
+                await self._write_atomic_unlocked(file_path, modified, create_parents=False, encoding=encoding)
 
         return {
             "success": True,
