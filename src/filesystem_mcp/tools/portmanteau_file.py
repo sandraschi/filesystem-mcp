@@ -377,8 +377,14 @@ async def _read_file(file_path: str, encoding: str) -> dict[str, Any]:
 async def _write_file(
     file_path: str, content: str, encoding: str, create_parents: bool, no_backup: bool
 ) -> dict[str, Any]:
-    """Write content to file atomically with per-path locking and optional backup."""
+    """Write content to file atomically with per-path locking and optional backup.
+
+    LF guarantee: content is LF-normalized and written with ``newline="\\n"``
+    (see concurrency._normalize_to_lf) so Windows never emits CRLF.
+    """
     import shutil
+
+    from ..concurrency import _normalize_to_lf
 
     try:
         path_obj = _safe_resolve_path(file_path)
@@ -392,15 +398,19 @@ async def _write_file(
             backup_path = path_obj.with_name(path_obj.stem + f"_{ts}" + path_obj.suffix + ".bak")
             await asyncio.to_thread(shutil.copy2, path_obj, backup_path)
 
-        # Atomic write with per-path lock
-        await file_manager.write_file_atomic(str(path_obj), content, create_parents=create_parents)
+        # Atomic write with per-path lock (LF-normalized inside, encoding honored)
+        normalized = _normalize_to_lf(content)
+        await file_manager.write_file_atomic(
+            str(path_obj), normalized, create_parents=create_parents, encoding=encoding
+        )
 
         response = {
             "path": str(path_obj),
-            "size": len(content),
+            "size": len(normalized),
             "encoding": encoding,
             "atomic": True,
             "concurrency_safe": True,
+            "line_endings": "LF",
         }
         if backup_path:
             response["backup_path"] = str(backup_path)
@@ -424,26 +434,30 @@ async def _edit_file(
     ignore_whitespace: bool = False,
     replacements: list[dict] | None = None,
 ) -> dict[str, Any]:
-    """Edit file by replacing text - concurrency-safe with per-path lock, backup, and verification."""
+    """Edit file by replacing text - concurrency-safe with per-path lock, backup, and verification.
+
+    LF guarantee: file content and all replacement strings are LF-normalized;
+    the write uses ``newline="\\n"`` so Windows never emits CRLF.
+    """
     import re
     import shutil
     import time as _time
 
-    from ..concurrency import FileOperationError
+    from ..concurrency import FileOperationError, _normalize_to_lf
 
     try:
         path_obj = _safe_resolve_path(file_path)
         if not path_obj.exists() or not path_obj.is_file():
             return _error_response(f"File not found: {file_path}", "not_found")
 
-        # Build list of edits to apply
+        # Build list of edits to apply (LF-normalized so CRLF callers still match LF files)
         edits = []
         if replacements:
             for r in replacements:
                 if "old_string" in r and "new_string" in r:
-                    edits.append((r["old_string"], r["new_string"]))
+                    edits.append((_normalize_to_lf(r["old_string"]), _normalize_to_lf(r["new_string"])))
         elif old_string is not None and new_string is not None:
-            edits.append((old_string, new_string))
+            edits.append((_normalize_to_lf(old_string), _normalize_to_lf(new_string)))
 
         if not edits:
             return _error_response("No replacement specifications provided", "invalid_arguments")
@@ -460,7 +474,7 @@ async def _edit_file(
                     ["Try encoding='utf-8-sig' for BOM files", "Try encoding='latin-1' for legacy files"],
                 )
 
-            current_content = content
+            current_content = _normalize_to_lf(content)
             total_occurrences = 0
 
             for tgt, repl in edits:
@@ -497,8 +511,10 @@ async def _edit_file(
                 backup_path = path_obj.with_name(path_obj.stem + f"_{ts}" + path_obj.suffix + ".bak")
                 shutil.copy2(path_obj, backup_path)
 
-            # Atomic write - lock already held, use internal helper directly
-            await file_manager._write_atomic_unlocked(str(path_obj), current_content, create_parents=False)
+            # Atomic write - lock already held, use internal helper directly (LF, encoding honored)
+            await file_manager._write_atomic_unlocked(
+                str(path_obj), current_content, create_parents=False, encoding=encoding
+            )
 
             # Post-write verification
             try:
@@ -920,10 +936,17 @@ async def _get_file_hash(file_path: str, algorithm: str) -> dict[str, Any]:
 async def _append_file(
     file_path: str, content: str, encoding: str, create_parents: bool, ensure_newline: bool
 ) -> dict[str, Any]:
-    """Append content with per-path lock (log-safe, no read-modify-write)."""
+    """Append content with per-path lock (log-safe, no read-modify-write).
+
+    LF guarantee: appended content is LF-normalized and the file is opened
+    with ``newline="\\n"`` so Windows never emits CRLF.
+    """
+    from ..concurrency import _normalize_to_lf
+
     try:
         path_obj = _safe_resolve_path(file_path)
         lock = await file_manager._get_file_lock(str(path_obj))
+        normalized = _normalize_to_lf(content)
         async with lock:
             if create_parents:
                 path_obj.parent.mkdir(parents=True, exist_ok=True)
@@ -934,17 +957,18 @@ async def _append_file(
                     last = fh.read(1)
                 if last not in (b"\n", b"\r"):
                     prefix = "\n"
-            with path_obj.open("a", encoding=encoding, errors="replace") as fh:
-                fh.write(prefix + content)
+            with path_obj.open("a", encoding=encoding, errors="replace", newline="\n") as fh:
+                fh.write(prefix + normalized)
         stat = path_obj.stat()
         return _success_response(
             {
                 "path": str(path_obj),
-                "appended_bytes": len((prefix + content).encode(encoding, errors="replace")),
+                "appended_bytes": len((prefix + normalized).encode(encoding, errors="replace")),
                 "size_bytes": stat.st_size,
                 "size_human": _format_file_size(stat.st_size),
                 "atomic": False,
                 "locked": True,
+                "line_endings": "LF",
             }
         )
     except Exception as e:
