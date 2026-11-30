@@ -1,250 +1,109 @@
 [
-  {
-    "name": "basic_file_operations",
-    "description": "Basic file read/write operations",
-    "category": "file_operations",
-    "examples": [
-      {
-        "input": {
-          "tool": "read_file",
-          "parameters": {
-            "file_path": "README.md"
-          }
-        },
-        "output": "Successfully read README.md content",
-        "description": "Read the contents of a README file"
-      },
-      {
-        "input": {
-          "tool": "write_file",
-          "parameters": {
-            "path": "notes.txt",
-            "content": "Meeting notes from today"
-          }
-        },
-        "output": "Successfully wrote to notes.txt",
-        "description": "Create a new file with content"
-      },
-      {
-        "input": {
-          "tool": "list_directory",
-          "parameters": {
-            "directory_path": ".",
-            "recursive": false
-          }
-        },
-        "output": "Found 5 files and 3 directories",
-        "description": "List contents of current directory"
-      }
-    ]
-  },
-  {
-    "name": "code_intel_workflow",
-    "description": "Code intelligence via search_ops (todos, symbols, project analysis)",
-    "category": "search_operations",
-    "examples": [
-      {
-        "input": {
-          "tool": "search_ops",
-          "parameters": {
-            "operation": "find_todos",
-            "path": "./src",
-            "recursive": true
-          }
-        },
-        "output": "Found 8 TODO/FIXME comments across 4 files",
-        "description": "Find all TODO comments in src"
-      },
-      {
-        "input": {
-          "tool": "search_ops",
-          "parameters": {
-            "operation": "analyze_project",
-            "path": "./project"
-          }
-        },
-        "output": "Project type: python; frameworks: fastapi, pytest; 283 files",
-        "description": "Detect project type, frameworks, and structure"
-      },
-      {
-        "input": {
-          "tool": "search_ops",
-          "parameters": {
-            "operation": "run_linter",
-            "path": "./src",
-            "fix": false
-          }
-        },
-        "output": "ruff check clean (or N findings with file:line)",
-        "description": "Lint with ruff (read-only unless fix=true)"
-      }
-    ]
-  },
-  {
-    "name": "docker_management",
-    "description": "Docker container and image management (deprecated here — docker-mcp owns this surface)",
-    "category": "docker_operations",
-    "examples": [
-      {
-        "input": {
-          "tool": "list_containers",
-          "parameters": {
-            "all_containers": false
-          }
-        },
-        "output": "Found 3 running containers: web-server, database, cache",
-        "description": "List all running Docker containers"
-      },
-      {
-        "input": {
-          "tool": "container_exec",
-          "parameters": {
-            "container_id": "web-server",
-            "command": ["ps", "aux"]
-          }
-        },
-        "output": "Executed command in container, showing process list",
-        "description": "Execute command inside running container"
-      },
-      {
-        "input": {
-          "tool": "container_logs",
-          "parameters": {
-            "container_id": "web-server",
-            "tail": 100
-          }
-        },
-        "output": "Retrieved last 100 log lines from web-server container",
-        "description": "View container logs"
-      }
-    ]
-  },
-  {
-    "name": "file_analysis",
-    "description": "Advanced file analysis operations",
-    "category": "file_operations",
-    "examples": [
-      {
-        "input": {
-          "tool": "find_large_files",
-          "parameters": {
-            "directory_path": "/home/user",
-            "min_size_mb": 100,
-            "recursive": true
-          }
-        },
-        "output": "Found 5 large files totaling 2.3 GB",
-        "description": "Find files larger than 100MB"
-      },
-      {
-        "input": {
-          "tool": "find_duplicate_files",
-          "parameters": {
-            "directory_path": "/home/user/documents",
-            "recursive": true
-          }
-        },
-        "output": "Found 12 duplicate file groups, saving 500MB",
-        "description": "Find duplicate files by content"
-      },
-      {
-        "input": {
-          "tool": "calculate_directory_size",
-          "parameters": {
-            "directory_path": "/home/user/projects",
-            "human_readable": true
-          }
-        },
-        "output": "Directory size: 1.2 GB (1,234 files)",
-        "description": "Calculate total directory size"
-      }
-    ]
-  },
-  {
-    "name": "search_and_filter",
-    "description": "File search and content filtering",
-    "category": "file_operations",
-    "examples": [
-      {
-        "input": {
-          "tool": "grep_file",
-          "parameters": {
-            "file_path": "app.log",
-            "pattern": "ERROR",
-            "context_lines": 2
-          }
-        },
-        "output": "Found 15 ERROR occurrences with context",
-        "description": "Search for error patterns in log file"
-      },
-      {
-        "input": {
-          "tool": "search_files",
-          "parameters": {
-            "directory_path": "/home/user/code",
-            "pattern": "*.py",
-            "recursive": true
-          }
-        },
-        "output": "Found 47 Python files",
-        "description": "Find all Python files in directory tree"
-      },
-      {
-        "input": {
-          "tool": "extract_log_lines",
-          "parameters": {
-            "file_path": "app.log",
-            "patterns": ["ERROR", "WARNING"],
-            "start_time": "2024-01-01T00:00:00",
-            "max_lines": 100
-          }
-        },
-        "output": "Extracted 25 error/warning lines from timeframe",
-        "description": "Extract specific log entries by pattern and time"
-      }
-    ]
-  },
-  {
-    "name": "docker_compose_workflow",
-    "description": "Docker Compose project management (deprecated here — docker-mcp owns this surface)",
-    "category": "docker_operations",
-    "examples": [
-      {
-        "input": {
-          "tool": "compose_up",
-          "parameters": {
-            "path": "./project",
-            "detach": true,
-            "build": true
-          }
-        },
-        "output": "Successfully started 5 services: web, api, db, redis, nginx",
-        "description": "Start Docker Compose project with build"
-      },
-      {
-        "input": {
-          "tool": "compose_logs",
-          "parameters": {
-            "path": "./project",
-            "services": ["web", "api"],
-            "tail": 50
-          }
-        },
-        "output": "Retrieved logs from web and api services",
-        "description": "View logs from specific services"
-      },
-      {
-        "input": {
-          "tool": "compose_down",
-          "parameters": {
-            "path": "./project",
-            "volumes": true,
-            "remove_orphans": true
-          }
-        },
-        "output": "Successfully stopped all services and removed volumes",
-        "description": "Clean shutdown of Docker Compose project"
-      }
-    ]
-  }
+  {"tool": "file_ops", "parameters": {"operation": "read_file", "path": "D:/data/notes.md"}, "description": "Read a markdown file", "expected": "success with file content in result"},
+  {"tool": "file_ops", "parameters": {"operation": "write_file", "path": "D:/data/out.txt", "content": "hello world"}, "description": "Create a new text file", "expected": "success with bytes written"},
+  {"tool": "file_ops", "parameters": {"operation": "edit_file", "path": "D:/data/app.py", "old_string": "foo", "new_string": "bar"}, "description": "Replace a unique string in a file", "expected": "success with backup path"},
+  {"tool": "file_ops", "parameters": {"operation": "delete_file", "path": "D:/data/stale.tmp"}, "description": "Delete a temp file", "expected": "success with deleted path"},
+  {"tool": "file_ops", "parameters": {"operation": "move_file", "path": "D:/data/a.txt", "destination_path": "D:/data/b.txt"}, "description": "Rename a file", "expected": "success with moved path"},
+  {"tool": "file_ops", "parameters": {"operation": "move_file", "path": "D:/data/a.txt", "destination_path": "D:/data/b.txt", "overwrite": true}, "description": "Move a file with overwrite", "expected": "success, destination replaced"},
+  {"tool": "file_ops", "parameters": {"operation": "copy_file", "path": "D:/data/a.txt", "destination_path": "D:/data/a.bak.txt"}, "description": "Copy a file", "expected": "success with copied path"},
+  {"tool": "file_ops", "parameters": {"operation": "read_file_lines", "path": "D:/data/big.log", "offset": 100, "limit": 50}, "description": "Page through a large log", "expected": "success with 50 lines and next offset"},
+  {"tool": "file_ops", "parameters": {"operation": "read_multiple_files", "file_paths": ["D:/data/a.py", "D:/data/b.py"], "max_file_size_mb": 5.0}, "description": "Batch read two source files", "expected": "success with per-file contents"},
+  {"tool": "file_ops", "parameters": {"operation": "file_exists", "path": "D:/data/out.txt"}, "description": "Check a file exists", "expected": "success with exists true"},
+  {"tool": "file_ops", "parameters": {"operation": "get_file_info", "path": "D:/data/app.py", "include_content": false}, "description": "Get file metadata", "expected": "success with size and mtime"},
+  {"tool": "file_ops", "parameters": {"operation": "head_file", "path": "D:/data/app.log", "lines": 20}, "description": "Read first 20 lines of a log", "expected": "success with head lines"},
+  {"tool": "file_ops", "parameters": {"operation": "tail_file", "path": "D:/data/app.log", "lines": 20}, "description": "Read last 20 lines of a log", "expected": "success with tail lines"},
+  {"tool": "file_ops", "parameters": {"operation": "undo_edit", "path": "D:/data/app.py"}, "description": "Restore pre-edit backup", "expected": "success with restored path"},
+  {"tool": "file_ops", "parameters": {"operation": "get_file_hash", "path": "D:/data/app.py", "hash_algorithm": "sha256"}, "description": "Hash a file with sha256", "expected": "success with hex digest"},
+  {"tool": "file_ops", "parameters": {"operation": "append_file", "path": "D:/data/app.log", "content": "new line\n", "ensure_newline": true}, "description": "Append under per-path lock", "expected": "success with new size"},
+  {"tool": "file_ops", "parameters": {"operation": "touch_file", "path": "D:/data/new.txt", "create_parents": true}, "description": "Create an empty file", "expected": "success with created path"},
+  {"tool": "file_ops", "parameters": {"operation": "compress", "path": "D:/data/project", "destination_path": "D:/data/project.zip", "archive_format": "zip"}, "description": "Zip a directory", "expected": "success with archive path"},
+  {"tool": "file_ops", "parameters": {"operation": "decompress", "path": "D:/data/project.zip", "destination_path": "D:/data/restored"}, "description": "Extract a zip archive", "expected": "success with extracted dir"},
+  {"tool": "dir_ops", "parameters": {"operation": "list_directory", "path": "D:/data"}, "description": "List a directory", "expected": "success with entries"},
+  {"tool": "dir_ops", "parameters": {"operation": "list_directory", "path": "D:/data", "recursive": true, "include_hidden": false}, "description": "Recursive listing without hidden files", "expected": "success with tree entries"},
+  {"tool": "dir_ops", "parameters": {"operation": "create_directory", "path": "D:/data/newdir", "create_parents": true, "exist_ok": true}, "description": "Create a directory tree", "expected": "success with created path"},
+  {"tool": "dir_ops", "parameters": {"operation": "remove_directory", "path": "D:/data/olddir"}, "description": "Remove an empty directory", "expected": "success with removed path"},
+  {"tool": "dir_ops", "parameters": {"operation": "directory_tree", "path": "D:/data/project", "max_depth": 3}, "description": "Show a directory tree", "expected": "success with tree text"},
+  {"tool": "dir_ops", "parameters": {"operation": "calculate_directory_size", "path": "D:/data/project", "human_readable": true}, "description": "Size a project directory", "expected": "success with human size"},
+  {"tool": "dir_ops", "parameters": {"operation": "find_empty_directories", "path": "D:/data/project"}, "description": "Find empty dirs for cleanup", "expected": "success with empty dir list"},
+  {"tool": "dir_ops", "parameters": {"operation": "copy_tree", "path": "D:/data/src", "destination_path": "D:/data/dst"}, "description": "Copy a tree with shutil engine", "expected": "success with copied count"},
+  {"tool": "dir_ops", "parameters": {"operation": "move_directory", "path": "D:/data/src", "destination_path": "D:/data/dst"}, "description": "Move a directory", "expected": "success with moved path"},
+  {"tool": "search_ops", "parameters": {"operation": "grep_file", "path": "D:/data/app.log", "search_pattern": "ERROR", "context_lines": 2}, "description": "Grep errors with context", "expected": "success with matches"},
+  {"tool": "search_ops", "parameters": {"operation": "count_pattern", "path": "D:/data/app.log", "search_pattern": "ERROR"}, "description": "Count error occurrences", "expected": "success with count"},
+  {"tool": "search_ops", "parameters": {"operation": "search_files", "path": "D:/data/project", "search_pattern": "*.py", "recursive": true}, "description": "Find all Python files", "expected": "success with file list"},
+  {"tool": "search_ops", "parameters": {"operation": "extract_log_lines", "path": "D:/data/app.log", "log_levels": ["ERROR", "WARNING"], "max_lines": 100}, "description": "Extract error and warning lines", "expected": "success with filtered lines"},
+  {"tool": "search_ops", "parameters": {"operation": "compare_files", "path": "D:/data/a.txt", "path2": "D:/data/b.txt"}, "description": "Diff two files", "expected": "success with unified diff"},
+  {"tool": "search_ops", "parameters": {"operation": "find_duplicate_files", "path": "D:/data/docs", "recursive": true}, "description": "Find duplicates by content hash", "expected": "success with duplicate groups"},
+  {"tool": "search_ops", "parameters": {"operation": "find_large_files", "path": "D:/data", "min_size_mb": 100.0, "recursive": true}, "description": "Find files over 100 MB", "expected": "success with large file list"},
+  {"tool": "search_ops", "parameters": {"operation": "find_todos", "path": "D:/data/project", "recursive": true}, "description": "Find TODO and FIXME comments", "expected": "success with todo hits"},
+  {"tool": "search_ops", "parameters": {"operation": "find_symbols", "path": "D:/data/project", "search_pattern": "class"}, "description": "Find class definitions", "expected": "success with symbol hits"},
+  {"tool": "search_ops", "parameters": {"operation": "validate_json", "path": "D:/data/config.json"}, "description": "Validate a JSON file", "expected": "success with valid true"},
+  {"tool": "search_ops", "parameters": {"operation": "analyze_project", "path": "D:/data/project"}, "description": "Summarize project layout and frameworks", "expected": "success with markers and census"},
+  {"tool": "search_ops", "parameters": {"operation": "run_linter", "path": "D:/data/project", "fix": false}, "description": "Ruff check read-only", "expected": "success with lint findings"},
+  {"tool": "search_ops", "parameters": {"operation": "validate_config", "path": "D:/data/config.yaml"}, "description": "Validate a YAML config", "expected": "success with valid true"},
+  {"tool": "container_ops", "parameters": {"operation": "list_containers"}, "description": "List running containers", "expected": "success with container list"},
+  {"tool": "container_ops", "parameters": {"operation": "get_container", "container_id": "web-server"}, "description": "Inspect one container", "expected": "success with container detail"},
+  {"tool": "container_ops", "parameters": {"operation": "create_container", "image": "nginx:latest", "name": "web-test"}, "description": "Create an nginx container", "expected": "success with container id"},
+  {"tool": "container_ops", "parameters": {"operation": "start_container", "container_id": "web-test"}, "description": "Start a container", "expected": "success with started state"},
+  {"tool": "container_ops", "parameters": {"operation": "stop_container", "container_id": "web-test", "timeout": 10}, "description": "Stop a container gracefully", "expected": "success with stopped state"},
+  {"tool": "container_ops", "parameters": {"operation": "restart_container", "container_id": "web-test", "timeout": 10}, "description": "Restart a container", "expected": "success with restarted state"},
+  {"tool": "container_ops", "parameters": {"operation": "remove_container", "container_id": "web-test", "force": false}, "description": "Remove a stopped container", "expected": "success with removed id"},
+  {"tool": "container_ops", "parameters": {"operation": "container_exec", "container_id": "web-server", "command": ["ps", "aux"]}, "description": "Run ps inside a container", "expected": "success with stdout"},
+  {"tool": "container_ops", "parameters": {"operation": "container_logs", "container_id": "web-server", "tail": 100}, "description": "Tail container logs", "expected": "success with log text"},
+  {"tool": "container_ops", "parameters": {"operation": "container_stats", "container_id": "web-server"}, "description": "Snapshot container resource usage", "expected": "success with cpu and memory"},
+  {"tool": "infra_ops", "parameters": {"operation": "list_images"}, "description": "List Docker images", "expected": "success with image list"},
+  {"tool": "infra_ops", "parameters": {"operation": "get_image", "image": "nginx:latest"}, "description": "Inspect the nginx image", "expected": "success with image detail"},
+  {"tool": "infra_ops", "parameters": {"operation": "pull_image", "image": "nginx", "tag": "latest"}, "description": "Pull nginx latest", "expected": "success with pulled tag"},
+  {"tool": "infra_ops", "parameters": {"operation": "build_image", "path": "D:/data/project", "image": "myapp", "tag": "dev", "dockerfile": "Dockerfile"}, "description": "Build an image from a Dockerfile", "expected": "success with image id"},
+  {"tool": "infra_ops", "parameters": {"operation": "remove_image", "image": "myapp:dev", "force": false}, "description": "Remove a dev image", "expected": "success with removed tag"},
+  {"tool": "infra_ops", "parameters": {"operation": "prune_images"}, "description": "Prune dangling images", "expected": "success with reclaimed space"},
+  {"tool": "infra_ops", "parameters": {"operation": "list_networks"}, "description": "List Docker networks", "expected": "success with network list"},
+  {"tool": "infra_ops", "parameters": {"operation": "get_network", "network_id": "bridge"}, "description": "Inspect the bridge network", "expected": "success with network detail"},
+  {"tool": "infra_ops", "parameters": {"operation": "create_network", "name": "test-net", "driver": "bridge"}, "description": "Create a bridge network", "expected": "success with network id"},
+  {"tool": "infra_ops", "parameters": {"operation": "remove_network", "network_id": "test-net"}, "description": "Remove a test network", "expected": "success with removed id"},
+  {"tool": "infra_ops", "parameters": {"operation": "prune_networks"}, "description": "Prune unused networks", "expected": "success with pruned list"},
+  {"tool": "infra_ops", "parameters": {"operation": "list_volumes"}, "description": "List Docker volumes", "expected": "success with volume list"},
+  {"tool": "infra_ops", "parameters": {"operation": "get_volume", "volume_name": "pgdata"}, "description": "Inspect a volume", "expected": "success with volume detail"},
+  {"tool": "infra_ops", "parameters": {"operation": "create_volume", "volume_name": "test-vol"}, "description": "Create a volume", "expected": "success with volume name"},
+  {"tool": "infra_ops", "parameters": {"operation": "remove_volume", "volume_name": "test-vol", "force": false}, "description": "Remove a test volume", "expected": "success with removed name"},
+  {"tool": "infra_ops", "parameters": {"operation": "prune_volumes"}, "description": "Prune unused volumes", "expected": "success with pruned list"},
+  {"tool": "compose_up", "parameters": {"path": "D:/data/project", "detach": true, "build": false}, "description": "Start a Compose project detached", "expected": "success with started services"},
+  {"tool": "compose_ps", "parameters": {"path": "D:/data/project"}, "description": "List Compose services", "expected": "success with service states"},
+  {"tool": "compose_logs", "parameters": {"path": "D:/data/project", "tail": 50}, "description": "Tail Compose logs", "expected": "success with log output"},
+  {"tool": "compose_config", "parameters": {"path": "D:/data/project"}, "description": "Render the Compose config", "expected": "success with rendered YAML"},
+  {"tool": "compose_restart", "parameters": {"path": "D:/data/project"}, "description": "Restart Compose services", "expected": "success with restarted services"},
+  {"tool": "compose_down", "parameters": {"path": "D:/data/project"}, "description": "Stop a Compose project", "expected": "success with stopped services"},
+  {"tool": "monitor_get_system_status", "parameters": {"include_processes": false, "include_disk": true, "include_network": true, "max_processes": 10}, "description": "Snapshot system status", "expected": "success with cpu memory disk"},
+  {"tool": "monitor_get_resource_usage", "parameters": {}, "description": "Current CPU memory disk usage", "expected": "success with resource percentages"},
+  {"tool": "monitor_get_process_info", "parameters": {"max_processes": 10}, "description": "Top processes by CPU", "expected": "success with process list"},
+  {"tool": "monitor_get_performance_metrics", "parameters": {}, "description": "Performance counters", "expected": "success with metrics"},
+  {"tool": "monitor_get_memory_info", "parameters": {}, "description": "Memory breakdown", "expected": "success with virtual memory"},
+  {"tool": "monitor_get_cpu_info", "parameters": {}, "description": "CPU topology and usage", "expected": "success with cpu detail"},
+  {"tool": "monitor_get_disk_usage", "parameters": {}, "description": "Disk usage for root", "expected": "success with disk detail"},
+  {"tool": "monitor_get_network_info", "parameters": {}, "description": "Network counters", "expected": "success with io counters"},
+  {"tool": "host_ops", "parameters": {"operation": "get_system_info"}, "description": "Host platform summary", "expected": "success with platform and python"},
+  {"tool": "host_ops", "parameters": {"operation": "get_environment_info"}, "description": "Environment variables", "expected": "success with variables"},
+  {"tool": "host_ops", "parameters": {"operation": "get_security_info"}, "description": "Security posture summary", "expected": "success with security detail"},
+  {"tool": "host_ops", "parameters": {"operation": "get_hardware_info"}, "description": "CPU and hardware summary", "expected": "success with hardware detail"},
+  {"tool": "host_ops", "parameters": {"operation": "get_software_info"}, "description": "Installed software summary", "expected": "success with software detail"},
+  {"tool": "host_ops", "parameters": {"operation": "get_time_info"}, "description": "Clock and timezone", "expected": "success with local time"},
+  {"tool": "host_ops", "parameters": {"operation": "get_locale_info"}, "description": "Locale and encoding", "expected": "success with locale"},
+  {"tool": "host_ops", "parameters": {"operation": "get_user_info"}, "description": "Current user context", "expected": "success with user"},
+  {"tool": "host_ops", "parameters": {"operation": "get_session_info"}, "description": "Session context", "expected": "success with session"},
+  {"tool": "host_ops", "parameters": {"operation": "get_service_status"}, "description": "Service health", "expected": "success with service states"},
+  {"tool": "host_ops", "parameters": {"operation": "get_log_info"}, "description": "Log locations", "expected": "success with log paths"},
+  {"tool": "host_ops", "parameters": {"operation": "get_help", "category": "filesystem", "level": "basic"}, "description": "Help for filesystem tools", "expected": "success with tool help"},
+  {"tool": "agentic_file_workflow", "parameters": {"goal": "Organize D:/data/downloads by extension"}, "description": "Autonomous organize task", "expected": "success with plan or clarification"},
+  {"tool": "get_lock_status", "parameters": {}, "description": "Concurrency lock diagnostics", "expected": "success with lock table"},
+  {"tool": "test_concurrency_safety", "parameters": {}, "description": "Self-test atomic writes", "expected": "success with test report"},
+  {"tool": "server_shutdown", "parameters": {}, "description": "Orderly server shutdown", "expected": "success with shutdown ack"},
+  {"tool": "file_ops", "parameters": {"operation": "read_file", "path": "D:/data/config.yaml"}, "description": "Second read example with YAML", "expected": "success with YAML content"},
+  {"tool": "file_ops", "parameters": {"operation": "edit_file", "path": "D:/data/config.json", "old_string": "\"debug\": false", "new_string": "\"debug\": true", "replace_all": false}, "description": "Toggle a JSON flag", "expected": "success with edited path"},
+  {"tool": "search_ops", "parameters": {"operation": "grep_file", "path": "D:/data/app.log", "search_pattern": "Traceback", "case_sensitive": false, "max_matches": 20}, "description": "Find tracebacks case-insensitively", "expected": "success with matches"},
+  {"tool": "dir_ops", "parameters": {"operation": "copy_tree", "path": "D:/data/src", "destination_path": "D:/data/backup", "dry_run": true}, "description": "Dry-run a tree copy", "expected": "success with planned actions"},
+  {"tool": "file_ops", "parameters": {}, "description": "Missing operation returns clarification", "expected": "status clarification_needed with options"},
+  {"tool": "host_ops", "parameters": {}, "description": "Missing host operation returns clarification", "expected": "status clarification_needed with options"},
+  {"tool": "compose_up", "parameters": {"path": "D:/data/project", "services": ["web", "api"], "detach": true}, "description": "Start two Compose services", "expected": "success with started subset"},
+  {"tool": "container_ops", "parameters": {"operation": "container_logs", "container_id": "db", "tail": 20, "timestamps": true}, "description": "Tail db logs with timestamps", "expected": "success with timestamped lines"},
+  {"tool": "infra_ops", "parameters": {"operation": "list_images", "all_images": true}, "description": "List all images including intermediates", "expected": "success with full image list"},
+  {"tool": "search_ops", "parameters": {"operation": "validate_json", "path": "D:/data/good.json"}, "description": "Second JSON validation example", "expected": "success with valid true"}
 ]
