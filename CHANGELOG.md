@@ -40,6 +40,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased] - 2026-10-09 assfix
 
+## [3.1.1] - 2026-12-14
+
+### Security
+
+- **Path traversal in `file_ops(operation="decompress")` (CVE-2007-4559 class).** `shutil.unpack_archive()` on a tar archive applied no member filter, so a crafted tarball could write outside the destination. Tar formats now unpack with PEP 706 `filter="data"`; zip is unchanged (zipfile already sanitises names). Regression tests in `tests/unit/test_decompress_containment.py`.
+  Fleet audit: `mcp-central-docs/audits/2026-12-14-tar-path-traversal.md`.
+
 ### Added
 - Backend `POST /api/llm/chat` proxy (Ollama/LM Studio/OpenAI/Anthropic, SSRF-guarded):
   the Chat page had posted to this route since 2.2.1 but it never existed (404 on

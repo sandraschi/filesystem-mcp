@@ -1101,7 +1101,15 @@ async def _decompress_archive(target: str, destination: str | None, overwrite: b
         out_dir.mkdir(parents=True, exist_ok=True)
 
         def _unpack() -> None:
-            shutil.unpack_archive(str(src), str(out_dir))
+            import zipfile
+
+            if zipfile.is_zipfile(src):
+                # zipfile already strips "..", drive letters and leading separators.
+                shutil.unpack_archive(str(src), str(out_dir))
+            else:
+                # Tar formats: PEP 706 "data" filter refuses members and links that
+                # leave out_dir (path traversal, CVE-2007-4559).
+                shutil.unpack_archive(str(src), str(out_dir), filter="data")
 
         await asyncio.to_thread(_unpack)
         count = sum(1 for _ in out_dir.rglob("*") if _.is_file())
