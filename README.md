@@ -1,5 +1,13 @@
 # Filesystem MCP
 
+> **Deprecated - merged into [WinCraft](https://github.com/sandraschi/wincraft).**
+> WinCraft is the Pure-Rust successor: `win_fs_file`, `win_fs_dir` and `win_fs_search` port
+> `file_ops`, `dir_ops` and `search_ops` (with `win_fs_get/set_attributes`, `win_fs_get/set_dates`,
+> `win_shell_powershell`/`win_shell_cmd` and the FAR-derived link, multi-rename, hex, split/combine
+> and tree-compare tools) into one native binary (45 MCP tools, CLI and egui workstation).
+> This Python repository is frozen and read-only; its content stays for history and reference.
+> Migration map: `docs/PARITY.md` in the WinCraft repo.
+
 <p align="center">
   <a href="https://github.com/casey/just"><img src="https://img.shields.io/badge/just-ready_to_go-7c5cfc?style=flat-square&logo=just&logoColor=white" alt="Just"></a>
   <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Ruff"></a>
